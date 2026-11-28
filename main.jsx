@@ -3,6 +3,16 @@ import { createRoot } from "react-dom/client";
 import { Search, Bookmark, BookmarkCheck, RefreshCw, SlidersHorizontal, ExternalLink, Menu, X, Radio, Clock3, Newspaper, ChevronDown } from "lucide-react";
 import "./styles.css";
 
+window.onerror = function (message, source, lineno, colno, error) {
+  document.body.innerHTML = `
+    <div style="padding:24px;font-family:Arial;color:#8b2222">
+      <h2>The Daily Edit error</h2>
+      <pre style="white-space:pre-wrap">${message}</pre>
+      <p>Line: ${lineno}</p>
+    </div>
+  `;
+};
+
 const deskFallback = [
   "Ireland & Cork", "World news", "Politics, defence & geopolitics", "Business & markets",
   "Technology & AI", "Motorsport", "Science & health", "Football, rugby & GAA",
@@ -104,4 +114,13 @@ function App() {
     </div>
   </div>;
 }
-createRoot(document.getElementById("root")).render(<App/>);
+try {
+  createRoot(document.getElementById("root")).render(<App />);
+} catch (error) {
+  document.body.innerHTML = `
+    <div style="padding:24px;font-family:Arial;color:#8b2222">
+      <h2>The Daily Edit error</h2>
+      <pre style="white-space:pre-wrap">${error.stack || error.message}</pre>
+    </div>
+  `;
+}
