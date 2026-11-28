@@ -3,7 +3,8 @@ import express from "express";
 import cors from "cors";
 import Parser from "rss-parser";
 import { sources, desks } from "./sources.js";
-
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 const app = express();
 const parser = new Parser({ timeout: 12000, headers: { "User-Agent": "TheDailyEdit/0.1 (personal news reader)" } });
 app.use(cors());
@@ -62,5 +63,15 @@ app.post("/api/refresh", async (_req,res) => {
   res.json({ stories: cache.stories, fetchedAt: cache.fetchedAt, errors: cache.errors, configuredSources: sources.filter(s => s.feedUrl).length });
 });
 
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+app.use(express.static(path.resolve(__dirname, "../dist")));
+
+app.get("*", (req, res, next) => {
+  if (req.path.startsWith("/api/")) return next();
+  res.sendFile(path.resolve(__dirname, "../dist/index.html"));
+});
 const port = process.env.PORT || 8787;
 app.listen(port, () => console.log(`The Daily Edit API listening on http://localhost:${port}`));
