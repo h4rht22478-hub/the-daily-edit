@@ -73,13 +73,14 @@ setFetchedAt(data.fetchedAt);
   }, []);
   useEffect(() => localStorage.setItem("daily-edit-saved", JSON.stringify(saved)), [saved]);
 
-  const visible = useMemo(() => {
+const visible = useMemo(() => {
     let list = showSaved ? stories.filter(s => saved.includes(s.id)) : stories;
     if (selectedSource !== "All sources") list = list.filter(s => s.source === selectedSource);
     if (query.trim()) list = list.filter(s => `${s.title} ${s.excerpt} ${s.source}`.toLowerCase().includes(query.toLowerCase()));
     return list;
   }, [stories, saved, showSaved, selectedSource, query]);
 
+  
   const toggleSave = id => setSaved(old => old.includes(id) ? old.filter(x=>x!==id) : [...old,id]);
   return <div className="app-shell">
     <header className="topbar">
