@@ -49,8 +49,18 @@ function App() {
     setLoading(true);
     try {
       const res = await fetch(`/api/stories${refresh ? "?refresh=1" : ""}`);
-      const data = await res.json();
-      setStories(data.stories || []); setFetchedAt(data.fetchedAt);
+const data = await res.json();
+const safeStories = (data.stories || []).map(story => ({
+  ...story,
+  title: String(story.title || ""),
+  excerpt: String(story.excerpt || ""),
+  source: String(story.source || ""),
+  category: String(story.category || "Latest"),
+  publishedAt: String(story.publishedAt || ""),
+  url: String(story.url || "")
+}));
+setStories(safeStories);
+setFetchedAt(data.fetchedAt);
       setErrors(data.errors || []); setConfigured(data.configuredSources || 0);
     } catch { setErrors([{source:"Feed service",message:"Could not reach the local feed server. Start the app with npm run dev."}]); }
     finally { setLoading(false); }
